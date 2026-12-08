@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhymes With Urple</title>
+<meta name="claude:search" content="A playable 11 by 11 crossword puzzle whose clues are absurdly easy and deadpan, in the spirit of a famous quiz-show sketch clue about a color that rhymes with urple. Type into the grid, check letters, reveal answers or open the answer key. It looks like a game-show board: a deep purple set with a white grid and orange highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game, deadpan and a little loud
+   IDEA a quiz-show set where every question is a gimme, dressed in the answer's own colour
+   PICTURE the 11x11 board itself, white squares on a purple stage, orange for where you are
+   COLOUR purple stage #2b0f4c, deeper blocks #160628, white squares, orange #ff8a1f accent
+   TYPE Archivo Black display + Archivo text
+   LAYOUT laptop: board left, clue columns right at board height; 720px: board then two clue columns; phone: title, clue bar, board, clues */
+:root{color-scheme:dark;--bg:#2b0f4c;--panel:#3a1764;--deep:#160628;--ink:#fff;--soft:#d9c8f2;--or:#ff8a1f;--orl:#ffd3a8;--sq:#fff;--sqi:#120a1c;--bad:#e0245e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;max-width:1240px;margin:0 auto 18px}
+h1{font:400 clamp(32px,5vw,50px)/1.05 "Archivo Black",Archivo,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 span{color:var(--or)}
+.dek{margin:6px 0 0;color:var(--soft);max-width:60ch}
+.meta{display:flex;gap:16px;align-items:baseline;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta b{color:var(--ink);font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.play{display:grid;gap:12px;align-content:start}
+.bar{display:flex;align-items:center;gap:10px;background:var(--or);color:#1d0b33;border-radius:10px;padding:8px 8px 8px 14px;min-height:56px}
+.bar .txt{flex:1;font-weight:600;font-size:17px;line-height:1.3}
+.bar .txt b{font-family:"Archivo Black",sans-serif;font-weight:400;margin-right:8px}
+.bar button{background:#1d0b33;color:#fff;border:0;width:44px;height:44px;border-radius:8px;font-size:20px;cursor:pointer;flex:none}
+.board{container-type:inline-size;width:100%;max-width:600px;aspect-ratio:1;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;padding:3px;background:var(--deep);border-radius:10px;box-shadow:0 0 0 6px var(--panel);touch-action:manipulation;user-select:none}
+.c{position:relative;background:var(--sq);color:var(--sqi);border-radius:3px;cursor:pointer;display:grid;place-items:center;font:700 5.2cqw/1 Archivo,sans-serif;text-transform:uppercase}
+.c.k{background:transparent;cursor:default}
+.c i{position:absolute;left:2px;top:1px;font:600 max(9px,1.9cqw)/1 Archivo,sans-serif;font-style:normal;color:#5a4675}
+.c.w{background:var(--orl)}
+.c.cur{background:var(--or)}
+.c.bad{color:var(--bad)}
+.c.bad::after{content:"";position:absolute;inset:18% 18%;background:linear-gradient(135deg,transparent 47%,var(--bad) 47% 53%,transparent 53%)}
+.c.rev::before{content:"";position:absolute;right:0;top:0;border:0 solid transparent;border-width:0 1.6cqw 1.6cqw 0;border-right-color:#8a3ff0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{font:600 15px Archivo,sans-serif;background:var(--panel);color:#fff;border:1px solid #6b45a3;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+.tools button:hover,.bar button:hover{filter:brightness(1.2)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.tools button.arm{background:var(--bad);border-color:var(--bad)}
+.msg{min-height:24px;color:var(--orl);font-weight:600}
+.clues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-content:start}
+.clues h2{font:400 22px/1.1 "Archivo Black",sans-serif;margin:0 0 8px;color:var(--or)}
+.clues ol{list-style:none;margin:0;padding:0;position:relative}
+.clues li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px;padding:6px 8px;border-radius:6px;cursor:pointer;color:var(--soft)}
+.clues li b{color:#fff}
+.clues li:hover{background:var(--panel)}
+.clues li.on{background:var(--or);color:#1d0b33}
+.clues li.on b{color:#1d0b33}
+.clues li.cross{background:var(--panel);color:#fff}
+.clues li.done{opacity:.55}
+.clues li.on.done,.clues li.cross.done{opacity:1}
+#kb{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
+.key{max-width:1240px;margin:28px auto 0;background:var(--panel);border-radius:12px;padding:4px 18px}
+.key summary{font:400 20px/1 "Archivo Black",sans-serif;cursor:pointer;padding:16px 0;color:var(--or)}
+.keyin{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding-bottom:18px}
+.mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:1px;background:var(--deep);padding:2px;border-radius:6px;aspect-ratio:1;container-type:inline-size}
+.mini span{background:#fff;color:#120a1c;display:grid;place-items:center;font:700 5.6cqw/1 Archivo,sans-serif}
+.mini span.k{background:transparent}
+.klist{columns:2 14em;gap:24px;margin:0;color:var(--soft)}
+.klist p{margin:0 0 4px;break-inside:avoid}
+.klist b{color:#fff;letter-spacing:.04em}
+.done-banner{display:none;background:#fff;color:#1d0b33;border-radius:10px;padding:12px 16px;font-weight:600}
+.solved .done-banner{display:block}
+footer{max-width:1240px;margin:20px auto 0;color:var(--soft);font-size:14px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,560px) minmax(0,1fr)}.clues{height:var(--bh,auto);overflow-y:auto;grid-template-columns:minmax(0,1fr);padding-right:4px}}
+@media(min-width:1200px){.wrap{grid-template-columns:minmax(0,600px) minmax(0,1fr)}.clues{overflow:visible;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-right:0}.clues>div{display:grid;grid-template-rows:auto minmax(0,1fr)}.clues ol{overflow-y:auto;padding-right:4px}}
+@media(max-width:600px){.clues{grid-template-columns:minmax(0,1fr)}.keyin{grid-template-columns:minmax(0,1fr)}.board{box-shadow:0 0 0 3px var(--panel)}.bar .txt{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.c{transition:background-color .12s}}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<div>
+<h1>Rhymes With <span>Urple</span></h1>
+<p class="dek">An 11×11 crossword in which every clue is a gimme. Click a square and type. Tab jumps to the next clue; click a square twice to turn.</p>
+</div>
+<div class="meta"><span><b id="filled">0</b> / <span id="total">0</span> squares</span><span><b id="clock">0:00</b></span></div>
+</header>
+<div class="wrap" id="wrap">
+<div class="play">
+<div class="bar"><button id="prev" aria-label="Previous clue">‹</button><div class="txt" id="cur" aria-live="polite"></div><button id="next" aria-label="Next clue">›</button></div>
+<div class="board" id="board" role="grid" aria-label="Crossword grid"></div>
+<input id="kb" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type a letter">
+<div class="tools">
+<button id="check">Check puzzle</button>
+<button id="revw">Reveal word</button>
+<button id="reva">Reveal all</button>
+<button id="clear">Clear</button>
+</div>
+<div class="done-banner" id="banner">Solved. Every answer was, as promised, the answer.</div>
+<div class="msg" id="msg"></div>
+</div>
+<div class="clues" id="clues">
+<div><h2>Across</h2><ol id="la"></ol></div>
+<div><h2>Down</h2><ol id="ld"></ol></div>
+</div>
+</div>
+<details class="key">
+<summary>Answer key</summary>
+<div class="keyin"><div class="mini" id="mini"></div><div class="klist" id="klist"></div></div>
+</details>
+<footer>Small purple corner: a square you revealed. Slashed red letter: a wrong guess, found by Check.</footer>
+</div>
+<script type="application/json" id="puz">
+{
+"grid": [
+"###TEA##OFF",
+"#SPIED##NIL",
+"PURPLE#DENY",
+"IRIS#PHASE#",
+"EGO##TOT###",
+"RERUN#PASTA",
+"###PER##PAN",
+"#PHOTO#CENT",
+"PAIN#ORANGE",
+"ILL##MOTTO#",
+"GEL##YES###"
+],
+"across": {
+"1": "Beverage that sounds exactly like the letter T",
+"4": "Opposite of \"on.\" That's the whole clue",
+"7": "Saw, but sneakily",
+"9": "Zero, but with a British accent",
+"10": "Color that rhymes with \"urple\"",
+"11": "Say \"I didn't do it,\" whether or not you did it",
+"12": "Colored part of the eye that is also a flower that is also a name",
+"13": "\"It's just a ___,\" said every parent about every teenager's every thing",
+"15": "What a big head is full of",
+"16": "Small child who is the same forward and backward",
+"17": "Episode you've already seen. Episode you've already seen.",
+"20": "Spaghetti, for example. Also, for example, spaghetti",
+"24": "Word in \"miles ___ hour\" that isn't \"miles\" or \"hour\"",
+"26": "Peter ___ (rhymes with \"can\")",
+"27": "Picture taken with a camera. Not a painting. The other one",
+"29": "A penny's worth, precisely",
+"30": "French for \"bread\"; English for what this puzzle is not",
+"31": "Color that rhymes with nothing, famously",
+"33": "Under the weather, and not in a fun way",
+"34": "\"Be prepared,\" for example, if you're a Scout and not a lion",
+"35": "Hair goo that rhymes with \"yell\"",
+"36": "Opposite of \"no.\" Not \"maybe.\" The other one"
+},
+"down": {
+"1": "What you leave a waiter, besides the restaurant",
+"2": "Slippery fish that looks like a snake but insists it isn't",
+"3": "Very good at something. Like you, at this puzzle",
+"4": "Singles, as dollar bills go",
+"5": "\"How are you?\" \"___, thanks.\"",
+"6": "What birds do and penguins don't",
+"7": "What a power strip protects you from, allegedly",
+"8": "Before, but fancier",
+"10": "Peer, but at the beach",
+"11": "Information, which statisticians insist is plural",
+"14": "What a bunny does instead of walking like a normal person",
+"18": "\"Once ___ a time\"",
+"19": "What a tennis ball should go over and a fish should not go into",
+"21": "Out of money, or out of energy, or both, if you just went shopping",
+"22": "Dance it takes two to do, as the saying goes",
+"23": "Poker stake that sounds like your mom's sister, said fondly",
+"25": "Spacious, as a minivan proudly is",
+"27": "Like a ghost, color-wise; like a pail, sound-wise",
+"28": "Mountain, but less committed",
+"29": "Dogs' rivals. Not the dogs. The other ones",
+"30": "Guinea ___ (neither from Guinea nor one of these)",
+"32": "Fish eggs, or \"row\" as a fish would spell it"
+}
+}
+</script>
+<script>
+{
+const P=JSON.parse(document.getElementById('puz').textContent);
+const G=P.grid,N=G.length,SOL=G.join('');
+const $=id=>document.getElementById(id);
+const board=$('board'),kb=$('kb');
+const isK=i=>SOL[i]==='#';
+const slots=[],inA=new Array(N*N).fill(-1),inD=new Array(N*N).fill(-1),numAt=new Array(N*N).fill(0);
+let n=0;
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+  const i=r*N+c;if(isK(i))continue;
+  const sa=(c===0||isK(i-1))&&c+1<N&&!isK(i+1);
+  const sd=(r===0||isK(i-N))&&r+1<N&&!isK(i+N);
+  if(!sa&&!sd)continue;
+  numAt[i]=++n;
+  if(sa){const cells=[];for(let k=c;k<N&&!isK(r*N+k);k++)cells.push(r*N+k);slots.push({d:'A',n,cells,clue:P.across[n]||'?'});}
+  if(sd){const cells=[];for(let k=r;k<N&&!isK(k*N+c);k++)cells.push(k*N+c);slots.push({d:'D',n,cells,clue:P.down[n]||'?'});}
+}
+const order=[...slots.filter(s=>s.d==='A'),...slots.filter(s=>s.d==='D')];
+order.forEach((s,k)=>{s.k=k;s.cells.forEach(i=>{(s.d==='A'?inA:inD)[i]=k;});});
+const whites=[...SOL].map((ch,i)=>ch==='#'?-1:i).filter(i=>i>=0);
+$('total').textContent=whites.length;
+
+let S={L:Array(N*N).fill(''),R:Array(N*N).fill(false),t:0,solved:false};
+const KEY='urple-crossword-v1';
+let bad=new Set(),cur=whites[0],dir='A';
+
+function start(saved){
+  try{const j=saved&&saved.L?saved:JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.L&&j.L.length===N*N)S=Object.assign(S,j);}catch(e){}
+  build();pick(cur,'A');tick();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>S);
+
+const cellEls=[];
+function build(){
+  board.innerHTML=[...SOL].map((ch,i)=>ch==='#'?'<div class="c k"></div>':`<div class="c" data-i="${i}" role="gridcell">${numAt[i]?`<i>${numAt[i]}</i>`:''}<span></span></div>`).join('');
+  board.querySelectorAll('.c').forEach((el,i)=>cellEls[i]=el);
+  const li=s=>`<li data-k="${s.k}"><b>${s.n}</b><span>${s.clue}</span></li>`;
+  $('la').innerHTML=order.filter(s=>s.d==='A').map(li).join('');
+  $('ld').innerHTML=order.filter(s=>s.d==='D').map(li).join('');
+  $('mini').innerHTML=[...SOL].map(ch=>ch==='#'?'<span class="k"></span>':`<span>${ch}</span>`).join('');
+  $('klist').innerHTML=order.map(s=>`<p>${s.n} ${s.d==='A'?'Across':'Down'}: <b>${s.cells.map(i=>SOL[i]).join('')}</b></p>`).join('');
+}
+function slotOf(i,d){const k=(d==='A'?inA:inD)[i];return k<0?null:order[k];}
+function pick(i,d){
+  if(isK(i))return;
+  if(d&&slotOf(i,d))dir=d;else if(!slotOf(i,dir))dir=dir==='A'?'D':'A';
+  cur=i;paint();
+}
+function paint(){
+  const s=slotOf(cur,dir),x=slotOf(cur,dir==='A'?'D':'A');
+  const inW=new Set(s?s.cells:[]);
+  let f=0;
+  for(const i of whites){
+    const el=cellEls[i];el.lastChild.textContent=S.L[i];if(S.L[i])f++;
+    el.className='c'+(i===cur?' cur':inW.has(i)?' w':'')+(bad.has(i)?' bad':'')+(S.R[i]?' rev':'');
+  }
+  $('filled').textContent=f;
+  $('cur').innerHTML=s?`<b>${s.n}${s.d}</b>${s.clue}`:'';
+  document.querySelectorAll('.clues li').forEach(li=>{
+    const k=+li.dataset.k,sl=order[k];
+    li.className=(s&&k===s.k?'on':x&&k===x.k?'cross':'')+(sl.cells.every(i=>S.L[i])?' done':'');
+  });
+  for(const li of [document.querySelector('.clues li.cross'),document.querySelector('.clues li.on')]){
+    if(!li)continue;
+    const box=[li.parentElement,li.closest('.clues')].find(b=>b.scrollHeight>b.clientHeight+1);
+    if(box){const lr=li.getBoundingClientRect(),br=box.getBoundingClientRect();if(lr.top<br.top||lr.bottom>br.bottom)box.scrollTop+=lr.top-br.top-box.clientHeight/3;}
+  }
+  const solved=whites.every(i=>S.L[i]===SOL[i]);
+  if(solved&&!S.solved){S.solved=true;$('msg').textContent='';}
+  $('wrap').classList.toggle('solved',solved);S.solved=solved;
+  save();
+}
+function step(dr,dc){let r=Math.floor(cur/N),c=cur%N;for(;;){r+=dr;c+=dc;if(r<0||c<0||r>=N||c>=N)return;if(!isK(r*N+c)){pick(r*N+c);return;}}}
+function jump(delta){
+  const s=slotOf(cur,dir);let k=((s?s.k:0)+delta+order.length)%order.length;
+  const t=order[k];const e=t.cells.find(i=>!S.L[i]);pick(e??t.cells[0],t.d);
+}
+function put(ch){
+  S.L[cur]=ch;S.R[cur]=false;bad.delete(cur);
+  const s=slotOf(cur,dir),p=s.cells.indexOf(cur);
+  const rest=s.cells.slice(p+1).find(i=>!S.L[i]);
+  if(rest!==undefined)cur=rest;else if(p+1<s.cells.length)cur=s.cells[p+1];
+  else if(s.cells.every(i=>S.L[i])&&!whites.every(i=>S.L[i])){jump(1);return;}
+  paint();
+}
+function back(){
+  if(S.L[cur]){S.L[cur]='';S.R[cur]=false;bad.delete(cur);paint();return;}
+  const s=slotOf(cur,dir),p=s.cells.indexOf(cur);
+  if(p>0){cur=s.cells[p-1];S.L[cur]='';S.R[cur]=false;bad.delete(cur);}
+  paint();
+}
+function focusKb(){kb.value=' ';try{kb.focus({preventScroll:true});}catch(e){kb.focus();}}
+board.addEventListener('click',e=>{
+  const el=e.target.closest('.c');if(!el||el.classList.contains('k'))return;
+  const i=+el.dataset.i;
+  if(i===cur&&document.activeElement===kb)pick(i,dir==='A'?'D':'A');else pick(i);
+  focusKb();
+});
+document.querySelectorAll('.clues ol').forEach(ol=>ol.addEventListener('click',e=>{
+  const li=e.target.closest('li');if(!li)return;const s=order[+li.dataset.k];
+  pick(s.cells.find(i=>!S.L[i])??s.cells[0],s.d);focusKb();
+}));
+kb.addEventListener('keydown',e=>{
+  const k=e.key,m={ArrowUp:[-1,0,'D'],ArrowDown:[1,0,'D'],ArrowLeft:[0,-1,'A'],ArrowRight:[0,1,'A']}[k];
+  if(m){e.preventDefault();if(dir!==m[2]&&slotOf(cur,m[2]))pick(cur,m[2]);else step(m[0],m[1]);return;}
+  if(k==='Tab'){e.preventDefault();jump(e.shiftKey?-1:1);return;}
+  if(k==='Backspace'||k==='Delete'){e.preventDefault();back();return;}
+  if(k===' '||k==='Enter'){e.preventDefault();const o=dir==='A'?'D':'A';if(slotOf(cur,o))pick(cur,o);}
+});
+kb.addEventListener('input',()=>{
+  const v=kb.value;
+  if(v.length===0)back();
+  else for(const ch of v.replace(/[^a-z]/gi,''))put(ch.toUpperCase());
+  kb.value=' ';
+});
+$('prev').onclick=()=>{jump(-1);focusKb();};
+$('next').onclick=()=>{jump(1);focusKb();};
+$('check').onclick=()=>{
+  bad=new Set(whites.filter(i=>S.L[i]&&S.L[i]!==SOL[i]));
+  const empty=whites.filter(i=>!S.L[i]).length;
+  $('msg').textContent=bad.size?`${bad.size} wrong ${bad.size===1?'letter':'letters'}, slashed in red. Somehow.`:empty?`No mistakes so far. ${empty} ${empty===1?'square':'squares'} to go.`:'';
+  paint();
+};
+$('revw').onclick=()=>{const s=slotOf(cur,dir);s.cells.forEach(i=>{if(S.L[i]!==SOL[i]){S.L[i]=SOL[i];S.R[i]=true;bad.delete(i);}});paint();focusKb();};
+function twoStep(btn,label,act){
+  let t=0;btn.onclick=()=>{
+    if(btn.classList.contains('arm')){clearTimeout(t);btn.classList.remove('arm');btn.textContent=label;act();return;}
+    btn.classList.add('arm');btn.textContent='Sure? Click again';t=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=label;},3000);
+  };
+}
+twoStep($('reva'),'Reveal all',()=>{whites.forEach(i=>{if(S.L[i]!==SOL[i]){S.L[i]=SOL[i];S.R[i]=true;}});bad.clear();paint();});
+twoStep($('clear'),'Clear',()=>{S.L.fill('');S.R.fill(false);S.t=0;S.solved=false;bad.clear();$('msg').textContent='';pick(whites[0],'A');});
+function fmt(t){const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0');}
+function tick(){$('clock').textContent=fmt(S.t);}
+setInterval(()=>{if(!S.solved&&!document.hidden){S.t++;tick();if(S.t%5===0)save();}},1000);
+const play=document.querySelector('.play');
+const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',play.offsetHeight+'px'));
+ro.observe(play);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
